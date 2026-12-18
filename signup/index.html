@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Sign up</title>
+<style>
+  :root {
+    --paper: #f6f3ec; --card: #fffdf8; --ink: #1c1b18; --soft: #5f5b52;
+    --line: #dcd6c8; --accent: #0f5c4a; --accent-ink: #ffffff; --warn: #9a3412;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0; background: var(--paper); color: var(--ink);
+    font: 17px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+  main { max-width: 30rem; margin: 0 auto; padding: 1.5rem 1.15rem 3rem; }
+  .kicker { font-size: .8rem; letter-spacing: .09em; text-transform: uppercase; color: var(--accent); font-weight: 700; margin: 0 0 .35rem; }
+  h1 { font-size: 2rem; line-height: 1.12; margin: 0 0 .6rem; letter-spacing: -.01em; }
+  .facts { margin: 0 0 1.25rem; padding: 0; list-style: none; color: var(--soft); }
+  .facts li { padding: .1rem 0; }
+  .facts strong { color: var(--ink); font-weight: 600; }
+  .note { background: #ece7da; border-radius: .6rem; padding: .7rem .85rem; margin: 0 0 1.25rem; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: .9rem; padding: 1.15rem; }
+  label { display: block; font-weight: 600; margin: 0 0 .3rem; }
+  .hint { font-weight: 400; color: var(--soft); }
+  .field { margin: 0 0 1rem; }
+  input[type=text], input[type=tel], input[type=email], input[type=number] {
+    width: 100%; font: inherit; color: inherit; background: #fff;
+    border: 1px solid #b9b2a2; border-radius: .55rem; padding: .7rem .75rem;
+  }
+  input:focus-visible, button:focus-visible { outline: 3px solid #7fb8a8; outline-offset: 2px; }
+  fieldset { border: 0; padding: 0; margin: 0 0 1rem; }
+  legend { font-weight: 600; padding: 0; margin: 0 0 .3rem; }
+  .choices { display: flex; gap: .6rem; }
+  .choices label { flex: 1; font-weight: 500; border: 1px solid #b9b2a2; border-radius: .55rem; padding: .65rem .75rem; background: #fff; margin: 0; display: flex; align-items: center; gap: .5rem; }
+  .check { display: flex; gap: .6rem; align-items: flex-start; font-weight: 400; margin: 0 0 1.1rem; }
+  .check input { width: 1.25rem; height: 1.25rem; margin-top: .15rem; flex: none; accent-color: var(--accent); }
+  .choices input { accent-color: var(--accent); width: 1.1rem; height: 1.1rem; }
+  button {
+    width: 100%; font: inherit; font-weight: 700; color: var(--accent-ink); background: var(--accent);
+    border: 0; border-radius: .6rem; padding: .9rem 1rem; cursor: pointer;
+  }
+  button[disabled] { opacity: .6; cursor: default; }
+  .error { color: var(--warn); font-weight: 600; margin: 0 0 .9rem; }
+  .small { font-size: .88rem; color: var(--soft); margin: .9rem 0 0; }
+  .done h2 { font-size: 1.45rem; margin: 0 0 .5rem; }
+  .done p { margin: 0 0 .8rem; }
+  .paylink { display: block; text-align: center; text-decoration: none; font-weight: 700; color: var(--accent-ink); background: var(--accent); border-radius: .6rem; padding: .9rem 1rem; }
+  .trap { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<main>
+  <p id="loading">Loading the event.</p>
+
+  <section id="missing" hidden>
+    <h1>This signup page isn't open</h1>
+    <p>The event may be over, or the link may be missing a piece. Ask your organizer for the right link.</p>
+  </section>
+
+  <section id="event" hidden>
+    <p class="kicker" id="club"></p>
+    <h1 id="name"></h1>
+    <ul class="facts" id="facts"></ul>
+    <p class="note" id="note" hidden></p>
+
+    <form class="card" id="form" novalidate>
+      <div class="field">
+        <label for="f-name">Full name</label>
+        <input id="f-name" name="name" type="text" autocomplete="name" maxlength="80" required>
+      </div>
+      <div class="field">
+        <label for="f-phone">Mobile number</label>
+        <input id="f-phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" maxlength="25" required>
+      </div>
+      <div class="field">
+        <label for="f-email">Email <span class="hint">(optional)</span></label>
+        <input id="f-email" name="email" type="email" autocomplete="email" maxlength="120">
+      </div>
+      <div class="field">
+        <label for="f-rating">Playtomic level <span class="hint">(optional, used to keep squads even)</span></label>
+        <input id="f-rating" name="rating" type="number" inputmode="decimal" min="0" max="7" step="0.01" placeholder="For example 3.2">
+      </div>
+      <fieldset>
+        <legend id="member-q">Are you a member of this club?</legend>
+        <div class="choices">
+          <label><input type="radio" name="member" value="yes"> Yes</label>
+          <label><input type="radio" name="member" value="no"> No</label>
+        </div>
+      </fieldset>
+      <label class="check">
+        <input type="checkbox" name="consent" id="f-consent">
+        <span>Text me about this event: my confirmation, a reminder the day before, and the results.</span>
+      </label>
+      <div class="trap" aria-hidden="true">
+        <label for="f-company">Company</label>
+        <input id="f-company" name="company" type="text" tabindex="-1" autocomplete="off">
+      </div>
+      <p class="error" id="error" role="alert" hidden></p>
+      <button type="submit" id="submit">Sign me up</button>
+      <p class="small">Your details go to the organizer of this event and are used to run it.</p>
+    </form>
+
+    <section class="card done" id="done" hidden aria-live="polite">
+      <h2 id="done-title"></h2>
+      <p id="done-text"></p>
+      <a class="paylink" id="done-pay" hidden rel="noopener">Pay your entry</a>
+    </section>
+  </section>
+
+  <section id="closed" hidden>
+    <p class="kicker" id="closed-club"></p>
+    <h1 id="closed-name"></h1>
+    <p>This event and its waitlist are both full. Thanks for wanting to play. Ask the club when the next one is.</p>
+  </section>
+</main>
+
+<script>
+(function () {
+  var SB_URL = "https://vzgofxsgedmxvdagrono.supabase.co";
+  var SB_KEY = "sb_publishable_xUDMR5r_5RzNRhcjtObyrA_Ww4gphoU";
+  var slug = new URLSearchParams(location.search).get("e") || "";
+  var $ = function (id) { return document.getElementById(id); };
+  var show = function (id) { $(id).hidden = false; };
+  var hide = function (id) { $(id).hidden = true; };
+
+  function rpc(fn, args) {
+    return fetch(SB_URL + "/rest/v1/rpc/" + fn, {
+      method: "POST",
+      headers: { "apikey": SB_KEY, "Authorization": "Bearer " + SB_KEY, "Content-Type": "application/json" },
+      body: JSON.stringify(args)
+    }).then(function (r) {
+      if (!r.ok) throw new Error("http " + r.status);
+      return r.json();
+    });
+  }
+
+  function fact(label, value) {
+    var li = document.createElement("li");
+    var b = document.createElement("strong");
+    b.textContent = label + " ";
+    li.appendChild(b);
+    li.appendChild(document.createTextNode(value));
+    $("facts").appendChild(li);
+  }
+
+  function render(ev) {
+    hide("loading");
+    if (!ev || !ev.found) { show("missing"); return; }
+    document.title = "Sign up for the " + ev.name;
+    if (ev.state === "closed") {
+      $("closed-club").textContent = ev.club;
+      $("closed-name").textContent = ev.name;
+      show("closed");
+      return;
+    }
+    $("club").textContent = ev.club;
+    $("name").textContent = ev.name;
+    $("member-q").textContent = "Are you a member of " + ev.club + "?";
+    fact("When", ev.day + ", " + ev.start + " to " + ev.end);
+    fact("Where", ev.club + (ev.address ? ", " + ev.address : ""));
+    if (ev.fee) fact("Entry", ev.fee);
+    if (ev.sponsor) fact("Sponsor", ev.sponsor);
+    if (ev.state === "waitlist") {
+      $("note").textContent = "Every spot is taken. Sign up and you'll go on the waitlist. We'll be in touch if a spot opens.";
+      $("submit").textContent = "Join the waitlist";
+      show("note");
+    } else if (ev.spots_left <= 8) {
+      $("note").textContent = ev.spots_left === 1 ? "One spot left." : ev.spots_left + " spots left.";
+      show("note");
+    }
+    show("event");
+  }
+
+  var REASONS = {
+    name: "Please enter your full name.",
+    phone: "Please enter a mobile number with its area code.",
+    rating: "Your level should be a number between 0 and 7. You can also leave it blank.",
+    too_long: "One of your answers is too long. Please shorten it.",
+    closed: "This event just filled up. Refresh the page to see if the waitlist is open."
+  };
+
+  function fail(msg) {
+    $("error").textContent = msg;
+    show("error");
+    $("submit").disabled = false;
+  }
+
+  function finish(res, consent) {
+    hide("form"); hide("note");
+    var title, text;
+    if (res.already) {
+      title = "You're already signed up";
+      text = "We have this number on the list, so there's nothing more to do.";
+    } else if (res.status === "waitlist") {
+      title = "You're on the waitlist";
+      text = "You're number " + res.waitlist_position + "." + (consent ? " We'll text you if a spot opens." : " The organizer will reach out if a spot opens.");
+    } else {
+      title = "You're in";
+      text = (res.pay_url ? "One step left: pay your entry to keep your spot. " : "") +
+             (consent ? "We'll text you your squad a few days before." : "Your squad will be posted a few days before.");
+      if (res.pay_url && /^https:\/\//.test(res.pay_url)) {
+        $("done-pay").href = res.pay_url;
+        show("done-pay");
+      }
+    }
+    $("done-title").textContent = title;
+    $("done-text").textContent = text;
+    show("done");
+    $("done-title").setAttribute("tabindex", "-1");
+    $("done-title").focus();
+  }
+
+  $("form").addEventListener("submit", function (e) {
+    e.preventDefault();
+    hide("error");
+    var f = e.target;
+    var name = f.name.value.trim();
+    var phone = f.phone.value.trim();
+    var ratingRaw = f.rating.value.trim();
+    var rating = ratingRaw === "" ? null : Number(ratingRaw);
+    var member = f.member.value === "yes" ? true : f.member.value === "no" ? false : null;
+    var consent = f.consent.checked;
+    if (name.length < 2) return fail(REASONS.name);
+    if (phone.replace(/\D/g, "").length < 10) return fail(REASONS.phone);
+    if (rating !== null && (isNaN(rating) || rating < 0 || rating > 7)) return fail(REASONS.rating);
+    if (f.company.value) return finish({ status: "confirmed" }, consent);
+    $("submit").disabled = true;
+    rpc("cc_signup_public", {
+      p_slug: slug, p_name: name, p_phone: phone, p_email: f.email.value.trim() || null,
+      p_rating: rating, p_member: member, p_consent: consent
+    }).then(function (res) {
+      if (res && res.ok) return finish(res, consent);
+      fail(REASONS[res && res.reason] || "That didn't go through. Please try again in a minute.");
+    }).catch(function () {
+      fail("We couldn't reach the signup list. Check your connection and try again.");
+    });
+  });
+
+  if (!slug) { render(null); return; }
+  rpc("cc_event_public", { p_slug: slug }).then(render).catch(function () { render(null); });
+})();
+</script>
+</body>
+</html>
